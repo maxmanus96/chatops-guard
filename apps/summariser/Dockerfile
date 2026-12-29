@@ -5,14 +5,22 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-RUN addgroup -S app && adduser -S -G app -h /app app
+RUN apk upgrade --no-cache \
+    && addgroup -S app \
+    && adduser -S -G app -h /app app
 
 COPY pyproject.toml README.md ./
 COPY src ./src
 
-RUN pip install --no-cache-dir --root-user-action=ignore .
+# The running service needs neither pip nor the installer bundled with Python.
+RUN python -m pip install --no-cache-dir --root-user-action=ignore . \
+    && python -m pip check \
+    && python -m pip uninstall --yes --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python*/ensurepip
 
 USER app
+
+RUN python -c "import uvicorn; from chatops_guard_summariser.main import app"
 
 EXPOSE 8080
 
