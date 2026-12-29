@@ -41,8 +41,26 @@ uses the [Event Grid schema](https://learn.microsoft.com/azure/event-grid/event-
 with a project-defined `ChatOpsGuard.SignalRaised` event, `dataVersion` set to
 `1.0`, and the existing signal fields under `data`. Supply decoded JSON as a
 single event or a one-element array. Invalid input and larger batches fail
-without printing the payload. A future consumer must handle transport decoding,
-acknowledgements, retries and duplicate IDs. No queue or subscription is created.
+without printing the payload.
+
+### Try a failed save and redelivery
+
+`consumer.consume_one(receive, save)` handles at most one decoded delivery.
+It returns `False` for an empty queue. It calls that delivery's acknowledgement
+only after `save` returns `True`. The callbacks run synchronously and must raise
+on I/O errors. An invalid event raises `InvalidDelivery` before any save.
+
+Run the in-memory queue tests from the repository root with the test dependencies
+installed. They include a failed write followed by a successful retry.
+
+```bash
+python -m pytest -q apps/summariser/tests/test_consumer.py
+```
+
+If acknowledgement fails after a successful write, the same event can arrive
+again. For a queue bound to one known topic, a store can use that topic and
+`event_id` as a unique key. Transport decoding, retry limits, quarantine and
+persistent storage remain outside this example. No queue or subscription is created.
 
 ## Local Test
 
