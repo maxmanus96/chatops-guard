@@ -24,6 +24,26 @@ Example request:
 }
 ```
 
+## Replay a queue message offline
+
+From the repository root with the service installed, run the sample through
+the same rules as `POST /summarise`. This command needs no Azure credentials.
+
+```bash
+python -m chatops_guard_summariser.event_grid < apps/summariser/examples/signal-event.json
+```
+
+The output pairs `event_id` (`demo-001`) with a `result` whose summary is
+`aks reported warning: Probe failed on 10.0.0.1 (pod/api-7d9f)`.
+
+For [#27](https://github.com/maxmanus96/chatops-guard/issues/27), the example
+uses the [Event Grid schema](https://learn.microsoft.com/azure/event-grid/event-schema)
+with a project-defined `ChatOpsGuard.SignalRaised` event, `dataVersion` set to
+`1.0`, and the existing signal fields under `data`. Supply decoded JSON as a
+single event or a one-element array. Invalid input and larger batches fail
+without printing the payload. A future consumer must handle transport decoding,
+acknowledgements, retries and duplicate IDs. No queue or subscription is created.
+
 ## Local Test
 
 ```bash
