@@ -1,0 +1,13 @@
+{
+  "id": "demo-001",
+  "eventType": "ChatOpsGuard.SignalRaised",
+  "subject": "aks/dev/pods/api-7d9f",
+  "eventTime": "2026-12-29T01:00:00Z",
+  "dataVersion": "1.0",
+  "data": {
+    "source": "aks",
+    "severity": "warning",
+    "message": "Probe failed on 10.0.0.1! Retrying in 30 seconds.",
+    "resource": "pod/api-7d9f"
+  }
+}

@@ -9,6 +9,7 @@ description = "FastAPI service that summarises ChatOps Guard signals."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115,<1.0",
+  "pydantic>=2,<3",
   "uvicorn[standard]>=0.32,<1.0",
 ]
 
