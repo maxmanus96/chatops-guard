@@ -1,3 +1,4 @@
+import re
 from collections.abc import Mapping
 from typing import Any
 
@@ -46,9 +47,11 @@ def _clean(value: Any) -> str:
 
 
 def _first_sentence(message: str) -> str:
-    for separator in (".", "!", "?"):
-        if separator in message:
-            return message.split(separator, 1)[0]
+    # Keep punctuation inside operational data such as IP addresses and URLs.
+    for boundary in re.finditer(r"[.!?](?=\s|$)", message):
+        headline = message[: boundary.start()].rstrip(" .!?")
+        if headline:
+            return headline
     return message
 
 
